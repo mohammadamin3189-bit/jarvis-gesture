@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#050908">
+<title>J.A.R.V.I.S | Gesture & Voice v0.2</title>
+<style>
+:root{--green:#65ff9a;--red:#ff354f;--dim:#8ba99a;--panel:rgba(7,19,15,.9)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 30%,#10241b 0%,#050908 56%,#020404 100%);color:#eafff0;font-family:Tahoma,Arial,sans-serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(101,255,154,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(101,255,154,.035) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(to bottom,black,transparent 95%)}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 16px;border-bottom:1px solid #244433;background:#050b08eF;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{font-weight:900;letter-spacing:3px;color:var(--green);font-size:19px;text-shadow:0 0 15px #35ff7a66}
+.brand small{display:block;color:#9bb7a5;font-size:9px;letter-spacing:2px;margin-top:5px}
+.pill{font-size:10px;border:1px solid #315742;border-radius:20px;padding:7px 10px;color:var(--dim)}
+main{max-width:760px;margin:auto;padding:16px 13px 36px}
+h1{font-size:20px;text-align:center;margin:12px 0 5px;letter-spacing:1px}
+.sub{text-align:center;color:#8ca99a;font-size:10px;margin-bottom:12px}
+.core-wrap{height:170px;display:grid;place-items:center;position:relative}
+.core{width:125px;height:125px;border:1px solid var(--green);border-radius:50%;display:grid;place-items:center;position:relative;box-shadow:0 0 22px #36ff7950,inset 0 0 25px #36ff7920;animation:pulse 3s infinite}
+.core:before,.core:after{content:"";position:absolute;border:1px dashed #5eff9b88;border-radius:50%;inset:-12px;animation:spin 18s linear infinite}
+.core:after{inset:-23px;border-color:#ff354f88;animation-direction:reverse;animation-duration:26s}
+.core span{font-size:32px;font-weight:900;color:var(--green);text-shadow:0 0 18px #65ff9a}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{box-shadow:0 0 38px #36ff7977,inset 0 0 35px #36ff7940}}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.card{background:var(--panel);border:1px solid #234432;border-radius:12px;padding:11px;min-height:65px}
+.label{font-size:10px;color:#8ba99a;margin-bottom:8px}
+.value{font-size:12px;color:var(--green);font-weight:bold;overflow-wrap:anywhere}
+.section{font-size:12px;color:var(--green);margin:18px 2px 8px;font-weight:bold}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+button{border:1px solid #3c8157;border-radius:10px;padding:13px 8px;background:linear-gradient(135deg,#10291c,#08130e);color:#dffff0;font-weight:bold;font-size:12px;cursor:pointer}
+button.primary{background:linear-gradient(135deg,#14552e,#092516);border-color:var(--green);box-shadow:0 0 17px #48ff7b22}
+button.danger{border-color:#873443;color:#ff9eaa}
+button:disabled{opacity:.55}
+.camera-box{background:#020605;border:1px solid #315742;border-radius:13px;overflow:hidden;position:relative;margin-top:12px}
+.camera-head{display:flex;justify-content:space-between;padding:10px 12px;color:#a7c7b4;font-size:10px}
+#camera{width:100%;display:block;max-height:280px;object-fit:cover;transform:scaleX(-1);background:#020605}
+.camera-placeholder{height:155px;display:grid;place-items:center;color:#6e8d7b;font-size:11px;text-align:center;padding:18px;line-height:2}
+.log{height:125px;overflow:auto;direction:rtl;font-size:10px;line-height:1.9;color:#b9d7c5;padding:8px 11px;background:#030806;border:1px solid #1e3a2a;border-radius:10px;margin-top:11px}
+.hint{font-size:10px;line-height:2;color:#90aa9b;margin:12px 2px}
+.command-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.command{background:#09150f;border:1px solid #1c3b29;border-radius:9px;padding:9px;font-size:10px;color:#c7e6d2}
+.command b{color:var(--green)}
+footer{text-align:center;color:#557363;font-size:9px;padding:15px}
+@media(max-width:370px){.core-wrap{height:150px}.core{width:110px;height:110px}.grid{gap:6px}.card{padding:9px}.command-list{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand">J.A.R.V.I.S<small>GESTURE + VOICE CORE // v0.2</small></div><div class="pill" id="systemState">SYSTEM STANDBY</div></header>
+<main>
+<h1>رابط کنترل هوشمند</h1><div class="sub">OPTICAL SENSOR · PERSIAN VOICE · LOCAL PAGE CONTROL</div>
+<div class="core-wrap"><div class="core"><span>J</span></div></div>
+<div class="grid">
+ <div class="card"><div class="label">وضعیت دوربین</div><div class="value" id="camState">خاموش</div></div>
+ <div class="card"><div class="label">تشخیص دست</div><div class="value" id="handState">در انتظار</div></div>
+ <div class="card"><div class="label">حرکت شناسایی‌شده</div><div class="value" id="gestureState">—</div></div>
+ <div class="card"><div class="label">دستیار صوتی</div><div class="value" id="voiceState">آماده‌به‌کار</div></div>
+</div>
+<div class="section">کنترل‌های اصلی</div>
+<div class="controls">
+ <button class="primary" id="startBtn">📷 فعال‌سازی دوربین</button>
+ <button class="danger" id="stopBtn">⏹ توقف سیستم</button>
+ <button id="voiceBtn">🎙 فعال‌سازی فرمان صوتی</button>
+ <button id="speakBtn">🔊 آزمایش صدای جارویس</button>
+ <button id="scrollBtn">اسکرول حرکتی: خاموش</button>
+ <button id="soundBtn">پاسخ صوتی: روشن</button>
+</div>
+<div class="camera-box">
+ <div class="camera-head"><span>LIVE OPTICAL SENSOR</span><span id="cameraBadge">OFFLINE</span></div>
+ <video id="camera" autoplay playsinline muted style="display:none"></video>
+ <div class="camera-placeholder" id="placeholder">برای شروع، دوربین را فعال کن.<br>تصویر فقط در همین صفحه پردازش می‌شود.</div>
+</div>
+<div class="section">فرمان‌های صوتی فارسی</div>
+<div class="command-list">
+ <div class="command"><b>«سلام جارویس»</b><br>پاسخ صوتی</div>
+ <div class="command"><b>«وضعیت سیستم»</b><br>گزارش دوربین و دستیار</div>
+ <div class="command"><b>«بالا» / «پایین»</b><br>اسکرول صفحه</div>
+ <div class="command"><b>«خانه»</b><br>بازگشت به بالای صفحه</div>
+ <div class="command"><b>«توقف»</b><br>توقف دوربین و تشخیص</div>
+ <div class="command"><b>«کمک»</b><br>خواندن راهنمای فرمان‌ها</div>
+</div>
+<div class="log" id="log" aria-live="polite">[JARVIS] هسته نسخه ۰.۲ آماده است.<br>[INFO] دوربین و میکروفون فقط با اجازه صریح شما فعال می‌شوند.</div>
+<div class="hint">
+<strong style="color:#65ff9a">فرمان‌های حرکتی:</strong><br>
+✋ کف دست باز: مکث اسکرول &nbsp; | &nbsp; ✊ مشت: توقف اسکرول<br>
+☝️ یک انگشت: اشاره &nbsp; | &nbsp; ✌️ دو انگشت: علامت دو<br>
+حرکت دست بالا و پایین: اسکرول صفحه (پس از روشن‌کردن اسکرول حرکتی).<br><br>
+<strong style="color:#ff9eaa">محدودیت مهم:</strong> این نسخه در مرورگر فقط همین صفحه را کنترل می‌کند. کنترل صفحه اصلی گوشی یا برنامه‌های دیگر، به نسخه بومی اندروید و مجوزهای جداگانه و قابل‌مشاهده نیاز دارد.
+</div>
+</main>
+<footer>J.A.R.V.I.S // v0.2 · CAMERA PROCESSING IN BROWSER</footer>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let camera=null,stream=null,hands=null,scrollEnabled=false,lastGesture="",lastY=null,lastScrollAt=0;
+let recognition=null,voiceWanted=false,speechOn=true,lastCommandAt=0,stableGesture="",stableCount=0;
+function log(msg){const el=$("log");el.innerHTML+=`<br>[${new Date().toLocaleTimeString("fa-IR")}] ${msg}`;el.scrollTop=el.scrollHeight;}
+function setState(id,v){$(id).textContent=v;}
+function speak(message){if(!speechOn||!("speechSynthesis"in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang="fa-IR";u.rate=.95;u.pitch=.9;speechSynthesis.speak(u);}catch(e){log("پخش صدا در این مرورگر پشتیبانی نشد.");}}
+function fingerUp(lm,tip,pip){return lm[tip].y<lm[pip].y;}
+function classify(lm){
+ const f=[fingerUp(lm,8,6),fingerUp(lm,12,10),fingerUp(lm,16,14),fingerUp(lm,20,18)];
+ const n=f.filter(Boolean).length;
+ if(n===0)return "مشت";
+ if(n===4)return "کف دست باز";
+ if(f[0]&&!f[1]&&!f[2]&&!f[3])return "اشاره با یک انگشت";
+ if(f[0]&&f[1]&&!f[2]&&!f[3])return "علامت دو انگشت";
+ return "حرکت دست";
+}
+function onResults(results){
+ if(!results.multiHandLandmarks||!results.multiHandLandmarks.length){
+  setState("handState","دستی دیده نشد");setState("gestureState","—");lastY=null;stableCount=0;return;
+ }
+ const lm=results.multiHandLandmarks[0],g=classify(lm);
+ setState("handState","دست شناسایی شد");setState("gestureState",g);
+ if(g===stableGesture)stableCount++;else{stableGesture=g;stableCount=1;}
+ if(g!==lastGesture&&stableCount>=3){log("حرکت پایدار: "+g);lastGesture=g;}
+ if(g==="کف دست باز"){lastY=null;return;}
+ if(g==="مشت"){lastY=null;return;}
+ const now=Date.now(),y=lm[9].y;
+ if(scrollEnabled&&lastY!==null&&now-lastScrollAt>100){
+  const delta=lastY-y;
+  if(Math.abs(delta)>.012){window.scrollBy({top:delta*900,behavior:"auto"});lastScrollAt=now;}
+ }
+ lastY=y;
+}
+async function start(){
+ try{
+  if(stream){log("دوربین از قبل فعال است.");return;}
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("دوربین در دسترس نیست؛ سایت باید با HTTPS در مرورگر پشتیبانی‌شده باز شود.");
+  if(typeof Hands==="undefined"||typeof Camera==="undefined")throw new Error("کتابخانه تشخیص دست بارگذاری نشد؛ اتصال اینترنت را بررسی کن.");
+  $("startBtn").disabled=true;
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
+  const video=$("camera");video.srcObject=stream;video.style.display="block";$("placeholder").style.display="none";await video.play();
+  hands=new Hands({locateFile:file=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`});
+  hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.7,minTrackingConfidence:.65});
+  hands.onResults(onResults);
+  camera=new Camera(video,{onFrame:async()=>{if(hands)await hands.send({image:video});},width:640,height:480});
+  await camera.start();
+  setState("camState","فعال");setState("systemState","SYSTEM ONLINE");$("cameraBadge").textContent="LIVE";
+  $("startBtn").disabled=false;log("دوربین و تشخیص دست فعال شدند.");speak("دوربین فعال شد.");
+ }catch(e){log("خطا: "+(e.message||e));$("startBtn").disabled=false;setState("camState","خطا");}
+}
+function stop(){
+ try{if(camera)camera.stop();}catch(e){}
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ camera=null;stream=null;hands=null;
+ $("camera").srcObject=null;$("camera").style.display="none";$("placeholder").style.display="grid";
+ $("startBtn").disabled=false;setState("camState","خاموش");setState("handState","در انتظار");setState("gestureState","—");setState("systemState","SYSTEM STANDBY");$("cameraBadge").textContent="OFFLINE";lastY=null;
+ log("دوربین و پردازش تصویر متوقف شدند.");
+}
+function runCommand(raw){
+ const t=raw.replace(/[؟?!،,.]/g," ").trim();
+ const now=Date.now();if(now-lastCommandAt<900)return;lastCommandAt=now;
+ log("فرمان صوتی: "+t);
+ if(t.includes("سلام")||t.includes("درود")){speak("سلام. جارویس آماده انجام فرمان است.");}
+ else if(t.includes("وضعیت")){speak(stream?"دوربین فعال است.":"دوربین خاموش است.");}
+ else if(t.includes("توقف")){stop();speak("سیستم دوربین متوقف شد.");}
+ else if(t.includes("بالا")){window.scrollBy({top:-Math.round(window.innerHeight*.75),behavior:"smooth"});speak("به بالا می‌روم.");}
+ else if(t.includes("پایین")){window.scrollBy({top:Math.round(window.innerHeight*.75),behavior:"smooth"});speak("به پایین می‌روم.");}
+ else if(t.includes("خانه")){window.scrollTo({top:0,behavior:"smooth"});speak("به صفحه آغاز برگشتم.");}
+ else if(t.includes("اسکرول")){$("scrollBtn").click();speak(scrollEnabled?"اسکرول حرکتی روشن شد.":"اسکرول حرکتی خاموش شد.");}
+ else if(t.includes("دوربین")&& (t.includes("روشن")||t.includes("فعال"))){start();}
+ else if(t.includes("کمک")){speak("بگو سلام جارویس، وضعیت سیستم، بالا، پایین، خانه یا توقف.");}
+ else{speak("این فرمان را هنوز نمی‌شناسم.");}
+}
+function startVoice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){log("تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود. Chrome را امتحان کن.");setState("voiceState","پشتیبانی‌نشده");return;}
+ if(recognition){log("دستیار صوتی از قبل فعال است.");return;}
+ recognition=new SR();recognition.lang="fa-IR";recognition.continuous=true;recognition.interimResults=false;recognition.maxAlternatives=1;
+ recognition.onstart=()=>{setState("voiceState","در حال شنیدن");$("voiceBtn").textContent="🎙 خاموش‌کردن فرمان صوتی";log("میکروفون برای فرمان صوتی فعال شد.");};
+ recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)runCommand(e.results[i][0].transcript);}};
+ recognition.onerror=e=>{setState("voiceState","خطا: "+e.error);log("خطای تشخیص گفتار: "+e.error);};
+ recognition.onend=()=>{recognition=null;setState("voiceState","خاموش");$("voiceBtn").textContent="🎙 فعال‌سازی فرمان صوتی";if(voiceWanted){setTimeout(()=>{if(voiceWanted)startVoice();},700);}};
+ try{recognition.start();}catch(e){recognition=null;log("شروع میکروفون ناموفق بود: "+e.message);}
+}
+function stopVoice(){voiceWanted=false;if(recognition){const r=recognition;recognition=null;try{r.onend=null;r.stop();}catch(e){}}setState("voiceState","خاموش");$("voiceBtn").textContent="🎙 فعال‌سازی فرمان صوتی";log("فرمان صوتی خاموش شد.");}
+$("startBtn").addEventListener("click",start);
+$("stopBtn").addEventListener("click",()=>{stop();stopVoice();});
+$("voiceBtn").addEventListener("click",()=>{if(voiceWanted){stopVoice();}else{voiceWanted=true;startVoice();}});
+$("speakBtn").addEventListener("click",()=>speak("سلام. من جارویس هستم. سامانه صوتی آماده است."));
+$("scrollBtn").addEventListener("click",()=>{scrollEnabled=!scrollEnabled;$("scrollBtn").textContent="اسکرول حرکتی: "+(scrollEnabled?"روشن":"خاموش");log("اسکرول حرکتی "+(scrollEnabled?"فعال":"غیرفعال")+" شد.");});
+$("soundBtn").addEventListener("click",()=>{speechOn=!speechOn;$("soundBtn").textContent="پاسخ صوتی: "+(speechOn?"روشن":"خاموش");if(speechOn)speak("پاسخ صوتی فعال شد.");else speechSynthesis?.cancel();});
+window.addEventListener("beforeunload",()=>{stop();stopVoice();});
+</script>
+</body></html>
