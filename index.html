@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#050908">
+<title>J.A.R.V.I.S · Voice & Vision v0.5</title>
+<style>
+:root{--g:#65ff9a;--r:#ff5268;--bg:#050908;--panel:#0b1711;--line:#28513a;--muted:#91aa9a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 8%,#142b1e,var(--bg) 68%);color:#eafff0;font-family:Tahoma,Arial,sans-serif}header{position:sticky;top:0;z-index:5;background:#050b08ed;border-bottom:1px solid var(--line);padding:13px 15px;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:900;letter-spacing:3px;color:var(--g)}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1px;margin-top:5px}.badge{font-size:10px;border:1px solid var(--line);padding:7px 10px;border-radius:20px;color:var(--g)}main{max-width:720px;margin:auto;padding:14px}h1{text-align:center;font-size:19px;margin:13px 0 4px}.sub{text-align:center;color:var(--muted);font-size:10px;margin-bottom:15px}.core{margin:17px auto;width:96px;height:96px;border:1px solid var(--g);border-radius:50%;display:grid;place-items:center;color:var(--g);font-size:34px;font-weight:bold;box-shadow:0 0 25px #65ff9a33,inset 0 0 20px #65ff9a22}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px}.label{font-size:10px;color:var(--muted);margin-bottom:7px}.val{font-size:12px;color:var(--g);font-weight:bold;overflow-wrap:anywhere}.section{color:var(--g);font-size:12px;font-weight:bold;margin:17px 2px 8px}.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}button{min-height:45px;padding:10px 8px;border:1px solid #43845b;border-radius:10px;background:#10251a;color:#eafff0;font-weight:bold;font-size:11px}button.main{border-color:var(--g);background:#124326}button.stop{border-color:#a23c4b;background:#301219}.camera{margin-top:12px;background:#020504;border:1px solid var(--line);border-radius:12px;overflow:hidden}.camhead{padding:9px 11px;font-size:10px;color:var(--muted);display:flex;justify-content:space-between}video{display:block;width:100%;max-height:250px;object-fit:cover;transform:scaleX(-1)}.placeholder{padding:27px 12px;text-align:center;color:var(--muted);font-size:11px;line-height:2}.notice{padding:11px;border-radius:9px;background:#101d15;border:1px solid var(--line);font-size:10px;line-height:2;color:#c9e6d2;margin-top:10px}.transcript{min-height:44px;background:#020604;border:1px solid #1d3828;border-radius:9px;padding:10px;font-size:11px;color:#c5e8d0;line-height:1.8}.log{height:150px;overflow:auto;background:#020604;border:1px solid #1d3828;border-radius:9px;padding:9px;font-size:10px;line-height:1.9;color:#b8d5c2;margin-top:10px}footer{text-align:center;color:#64806e;font-size:9px;padding:16px}
+</style></head>
+<body>
+<header><div class="brand">J.A.R.V.I.S<small>VOICE + VISION CORE · v0.7</small></div><div class="badge" id="system">STANDBY</div></header>
+<main><h1>هسته دوزبانه صوتی و بینایی جارویس · نسخه ۰.۷</h1><div class="sub">PERSIAN + ENGLISH · BILINGUAL COMMANDS · CAMERA CONTROL</div><div class="core">J</div>
+<div class="grid"><div class="card"><div class="label">موتور شنیدن</div><div class="val" id="voiceStatus">خاموش</div></div><div class="card"><div class="label">پاسخ صوتی</div><div class="val" id="speechStatus">آماده‌سازی نشده</div></div><div class="card"><div class="label">دوربین</div><div class="val" id="camStatus">خاموش</div></div><div class="card"><div class="label">فرمان‌های حرکتی</div><div class="val" id="gestureStatus">فعال</div></div><div class="card"><div class="label">آخرین فرمان</div><div class="val" id="lastCommand">—</div></div></div>
+<div class="section">کنترل اصلی</div><div class="actions"><button class="main" id="voiceToggle">🎙 روشن‌کردن دستیار صوتی</button><button id="cameraOn">📷 فعال‌سازی دوربین</button><button class="stop" id="cameraOff">⏹ غیرفعال‌سازی دوربین</button><button id="gestureResume">▶ فعال‌سازی حرکات</button><button class="stop" id="gesturePause">⏸ توقف حرکات</button><button id="testVoice">🔊 آزمایش صدای جارویس</button></div>
+
+<div class="section">🌐 زبان دستیار و موتور صدای اختصاصی</div>
+<div class="card" style="margin-bottom:10px">
+  <div class="label">زبان تشخیص فرمان — LANGUAGE MODE</div>
+  <select id="languageMode" style="width:100%;min-height:48px;border-radius:10px;padding:10px;background:#07110b;color:#eafff0;border:1px solid #65ff9a;font-size:15px">
+    <option value="fa">🇮🇷 فارسی — Persian commands</option>
+    <option value="en">🇬🇧 English — English commands</option>
+    <option value="auto">🌐 خودکار — Auto detect (beta)</option>
+  </select>
+  <div class="label" style="margin-top:14px">صدای خروجی — OUTPUT VOICE</div>
+  <select id="voiceMode" style="width:100%;min-height:48px;border-radius:10px;padding:10px;background:#07110b;color:#eafff0;border:1px solid #43845b;font-size:14px">
+    <option value="auto">انتخاب خودکار موتور دستگاه</option>
+  </select>
+  <div class="actions">
+    <button class="main" id="applyLanguage">اعمال زبان انتخاب‌شده</button>
+    <button id="refreshVoices">بازخوانی صداهای نصب‌شده</button>
+    <button id="testPersian">🔊 آزمایش فارسی</button>
+    <button id="testEnglish">🔊 Test English</button>
+  </div>
+  <div class="notice" id="voiceInfo">
+    وضعیت موتور صدا در حال بررسی است...
+  </div>
+  <div class="notice">
+    برای صدای عصبی آفلاین tiny-ava، برنامه رسمی آوا باید روی اندروید نصب و به‌عنوان موتور Text-to-Speech انتخاب شود.
+    <a href="https://github.com/mallahyari/tiny-ava" target="_blank" rel="noopener" style="color:#65ff9a">صفحه رسمی tiny-ava و راهنمای نصب</a>
+  </div>
+</div>
+
+<div class="section">فرمان شنیده‌شده</div><div class="transcript" id="heard">هنوز فرمانی شنیده نشده است.</div>
+<div class="camera"><div class="camhead"><span>LIVE CAMERA</span><span id="camBadge">OFFLINE</span></div><video id="video" autoplay playsinline muted hidden></video><div class="placeholder" id="placeholder">دوربین خاموش است.</div></div>
+<div class="section">فرمان‌های قابل فهم</div><div class="notice"><b>گفت‌وگو:</b> «سلام جارویس»، «درود»، «خوبی؟»<br><b>دوربین:</b> «دوربین فعال»، «دوربین رو روشن کن»، «دوربین غیر فعال»، «دوربین رو خاموش کن»<br><b>وضعیت:</b> «وضعیت سیستم»<br><b>حرکات:</b> «توقف حرکات»، «فعال‌سازی حرکات»، «زبان فارسی»، «زبان انگلیسی»، «زبان خودکار»<br><b>صفحه:</b> «برو بالا»، «برو پایین»، «برو خانه»<br><b>راهنما:</b> «چه فرمان‌هایی بلدی؟»</div>
+<div class="section">گزارش فعالیت</div><div class="log" id="log">[JARVIS] نسخه ۰.۶ دوزبانه آماده است. برای شروع، دستیار صوتی را روشن کن.</div>
+<div class="notice"><b>نکته:</b> برای شنیدن فرمان انگلیسی، حتماً در بخش زبان دستیار گزینه English را انتخاب و اعمال کن؛ حالت خودکار تضمین‌شده نیست. این نسخه فرمان‌های متنوع فارسی و انگلیسی را می‌فهمد. فرمان‌های حرکتی با دوربین اجرا می‌شوند. این نسخه درحالی‌که صفحه باز و مرورگر فعال است کار می‌کند. مرورگر ممکن است در پس‌زمینه یا با خاموش‌شدن نمایشگر میکروفون را متوقف کند. برای اجرای فرمان‌های سیستمی گوشی و کارکرد دائمی، مرحله بعد باید اپلیکیشن بومی اندروید با مجوزهای رسمی باشد.</div>
+</main><footer>J.A.R.V.I.S · BILINGUAL VOICE PROTOTYPE v0.7</footer>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script><script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let stream=null,mpCamera=null,mpHands=null,recognition=null;
+let voiceWanted=false,restarting=false,isSpeaking=false,speechEnabled=true;
+let gesturePaused=false,lastCommandAt=0,lastFinalText='',lastGestureAt=0,lastGesture='',pinchLatched=false;
+let preferredLanguage='fa',currentCommandLanguage='fa',availableVoices=[],selectedVoiceURI='auto';
+function log(s){const el=$('log');el.insertAdjacentHTML('beforeend','<br>['+new Date().toLocaleTimeString('fa-IR')+'] '+s);el.scrollTop=el.scrollHeight;}
+function setVoiceUI(on){$('voiceStatus').textContent=on?'در حال شنیدن':'خاموش';$('voiceToggle').textContent=on?'🎙 خاموش‌کردن دستیار صوتی':'🎙 روشن‌کردن دستیار صوتی';$('system').textContent=on?'VOICE ONLINE':'STANDBY';}
+function norm(s){return (s||'').toLocaleLowerCase('fa-IR').replace(/[‌ًٌٍَُِّْ]/g,'').replace(/[؟?!،,.؛:]/g,' ').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\s+/g,' ').trim();}
+function restartListening(){if(!voiceWanted||isSpeaking||recognition||restarting)return;restarting=true;setTimeout(()=>{restarting=false;if(voiceWanted&&!isSpeaking&&!recognition)startRecognition();},500);}
+function refreshVoices(){if(!('speechSynthesis'in window)){$('speechStatus').textContent='مرورگر خروجی گفتار ندارد';$('voiceInfo').textContent='این مرورگر Web Speech Synthesis را پشتیبانی نمی‌کند.';return [];}availableVoices=speechSynthesis.getVoices()||[];const sel=$('voiceMode'),previous=selectedVoiceURI;sel.innerHTML='<option value="auto">انتخاب خودکار موتور دستگاه</option>';availableVoices.forEach((v,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=`${v.name} — ${v.lang}${v.default?' (Default)':''}`;sel.appendChild(o);});if(previous!=='auto'&&availableVoices[Number(previous)])sel.value=previous;else sel.value='auto';const fa=availableVoices.filter(v=>/^fa([_-]|$)/i.test(v.lang)),en=availableVoices.filter(v=>/^en([_-]|$)/i.test(v.lang));$('speechStatus').textContent=`${availableVoices.length} صدای سیستم شناسایی شد`;$('voiceInfo').textContent=`صداهای مرورگر: ${availableVoices.length} · فارسی: ${fa.length} · انگلیسی: ${en.length}. `+(fa.length?'صدای فارسی شناسایی شد.':'برای صدای فارسی، موتور TTS فارسی اندروید را انتخاب کن.');return availableVoices;}
+function chooseVoice(lang){const vs=availableVoices.length?availableVoices:refreshVoices();if(selectedVoiceURI!=='auto'&&vs[Number(selectedVoiceURI)])return vs[Number(selectedVoiceURI)];return vs.find(v=>lang==='en'?/^en([_-]|$)/i.test(v.lang):/^fa([_-]|$)/i.test(v.lang))||vs.find(v=>v.default)||null;}
+function speak(message,language){if(!speechEnabled)return;if(!('speechSynthesis'in window)){log('مرورگر خروجی گفتار را پشتیبانی نمی‌کند.');return;}const lang=language||currentCommandLanguage||preferredLanguage,voice=chooseVoice(lang);try{isSpeaking=true;try{if(recognition){const old=recognition;recognition=null;old.onend=null;old.onerror=null;old.stop();}}catch(e){}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang=voice?voice.lang.replace('_','-'):(lang==='en'?'en-US':'fa-IR');u.rate=lang==='en'?.94:.92;u.pitch=.92;u.volume=1;if(voice)u.voice=voice;u.onstart=()=>{$('speechStatus').textContent='در حال پخش صدا';log('JARVIS: '+message);};u.onend=()=>{$('speechStatus').textContent='آماده';isSpeaking=false;restartListening();};u.onerror=e=>{$('speechStatus').textContent='خطای پخش: '+e.error;isSpeaking=false;restartListening();};speechSynthesis.resume();speechSynthesis.speak(u);setTimeout(()=>{if(isSpeaking&&!speechSynthesis.speaking&&!speechSynthesis.pending){isSpeaking=false;$('speechStatus').textContent='پخش شروع نشد';restartListening();}},2000);}catch(e){isSpeaking=false;log('خطای صدا: '+e.message);restartListening();}}
+function setLanguage(mode,fromVoice=false){if(!['fa','en','auto'].includes(mode))return;preferredLanguage=mode;$('languageMode').value=mode;$('voiceInfo').textContent=mode==='fa'?'زبان فرمان‌ها فارسی شد.':mode==='en'?'Command language changed to English.':'حالت تشخیص زبان خودکار انتخاب شد.';if(voiceWanted){const old=recognition;recognition=null;try{if(old)old.stop();}catch(e){}setTimeout(()=>{if(voiceWanted&&!recognition)startRecognition();},700);}log('زبان دستیار: '+mode);if(fromVoice)speak(mode==='fa'?'زبان فارسی فعال شد.':'زبان '+(mode==='en'?'انگلیسی':'خودکار')+' فعال شد.',mode==='en'?'en':'fa');}
+function setGesturePaused(paused){gesturePaused=paused;$('gestureStatus').textContent=paused?'متوقف':'فعال';log(paused?'فرمان‌های حرکتی متوقف شدند.':'فرمان‌های حرکتی فعال شدند.');}
+function fingerUp(lm,tip,pip){return lm[tip].y < lm[pip].y-.025;}
+function gestureResults(results){if(!results.multiHandLandmarks?.length){pinchLatched=false;return;}const lm=results.multiHandLandmarks[0];
+ const index=fingerUp(lm,8,6),middle=fingerUp(lm,12,10),ring=fingerUp(lm,16,14),pinky=fingerUp(lm,20,18);
+ const count=[index,middle,ring,pinky].filter(Boolean).length;
+ const palm=Math.hypot(lm[5].x-lm[17].x,lm[5].y-lm[17].y)||.1;
+ const pinch=(middle||ring||pinky) && Math.hypot(lm[4].x-lm[8].x, lm[4].y-lm[8].y) < palm*.48;
+ const now=Date.now();
+ // Pinch/OK gesture: one click per pinch; release before another click.
+ if(pinch){if(!pinchLatched&&now-lastGestureAt>900){pinchLatched=true;lastGestureAt=now;const x=(1-lm[8].x)*window.innerWidth,y=lm[8].y*window.innerHeight;const target=document.elementFromPoint(Math.max(0,Math.min(innerWidth-1,x)),Math.max(0,Math.min(innerHeight-1,y)));if(target&&!target.closest('video')){target.click();log('ژست 👌: کلیک روی '+(target.tagName||'عنصر'));}else log('ژست 👌 تشخیص داده شد؛ هدف قابل کلیک پیدا نشد.');}return;}else pinchLatched=false;
+ // A closed fist pauses; an open palm resumes. These are always monitored.
+ if(count===0){if(!gesturePaused&&now-lastGestureAt>450){setGesturePaused(true);lastGestureAt=now;}return;}
+ if(count===4){if(gesturePaused&&now-lastGestureAt>450){setGesturePaused(false);lastGestureAt=now;}return;}
+ if(gesturePaused||now-lastGestureAt<750)return;
+ // Directional pointing: index finger extended, other three folded.
+ if(index&&!middle&&!ring&&!pinky){const dx=(lm[8].x-lm[5].x)*-1,dy=lm[8].y-lm[5].y;let action='';if(Math.abs(dy)>Math.abs(dx)*1.15&&Math.abs(dy)>.12)action=dy<0?'up':'down';else if(Math.abs(dx)>.12)action=dx<0?'left':'right';if(action&&action!==lastGesture){lastGesture=action;lastGestureAt=now;if(action==='up'){window.scrollBy({top:-Math.max(180,innerHeight*.65),behavior:'smooth'});log('اشاره بالا: اسکرول به بالا');}else if(action==='down'){window.scrollBy({top:Math.max(180,innerHeight*.65),behavior:'smooth'});log('اشاره پایین: اسکرول به پایین');}else if(action==='left'){window.scrollBy({left:Math.max(180,innerWidth*.55),behavior:'smooth'});log('اشاره چپ: حرکت افقی به چپ');}else{window.scrollBy({left:-Math.max(180,innerWidth*.55),behavior:'smooth'});log('اشاره راست: حرکت افقی به راست');}}}else lastGesture='';
+}
+async function cameraOn(){if(stream){if(mpCamera)log('دوربین از قبل روشن است.');return;}try{if(!navigator.mediaDevices?.getUserMedia)throw Error('دسترسی دوربین در این صفحه امن نیست.');if(typeof Hands==='undefined'||typeof Camera==='undefined')throw Error('کتابخانه تشخیص دست بارگذاری نشده؛ اینترنت را بررسی کن.');stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});const v=$('video');v.srcObject=stream;v.hidden=false;$('placeholder').hidden=true;await v.play();mpHands=new Hands({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/hands/'+f});mpHands.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:.65,minTrackingConfidence:.65});mpHands.onResults(gestureResults);mpCamera=new Camera(v,{onFrame:async()=>{if(mpHands&&v.readyState>=2)await mpHands.send({image:v});},width:640,height:480});await mpCamera.start();$('camStatus').textContent='فعال';$('camBadge').textContent='LIVE';log('دوربین و رهگیری دست فعال شدند.');}catch(e){log('خطای دوربین: '+e.message);cameraOff(false);}}
+function cameraOff(announce=true){try{if(mpCamera)mpCamera.stop();}catch(e){}try{if(mpHands)mpHands.close();}catch(e){}if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;mpCamera=null;mpHands=null;$('video').srcObject=null;$('video').hidden=true;$('placeholder').hidden=false;$('camStatus').textContent='خاموش';$('camBadge').textContent='OFFLINE';if(announce)log('دوربین غیرفعال شد.');}
+function activateGestures(){setGesturePaused(false);if(!stream)cameraOn();speak('فرمان‌های حرکتی فعال شدند.');}
+function doCommand(raw){const t=norm(raw);if(!t)return;currentCommandLanguage=preferredLanguage==='auto'?((/[A-Za-z]/.test(raw)&&!/[آ-ی]/.test(raw))?'en':'fa'):preferredLanguage;const now=Date.now();if(t===lastFinalText&&now-lastCommandAt<2200)return;if(now-lastCommandAt<450)return;lastFinalText=t;lastCommandAt=now;$('heard').textContent=raw;$('lastCommand').textContent=raw;log('فرمان: '+raw);
+ // Language switching, with colloquial variants.
+ if((/(زبان|فارسی|پارسی)/.test(t)||/(صحبت کن|حرف بزن|جواب بده)/.test(t))&&/(انگلیسی|اینلیسی|english)/.test(t)){setLanguage('en',true);return;}
+ if(/(زبان|language).*(فارسی|پارسی|persian|farsi)|(فارسی|پارسی).*(زبان|کن|بذار|بزار|صحبت کن|حرف بزن)|(switch to|speak) (persian|farsi)/.test(t)){setLanguage('fa',true);return;}
+ if(/(زبان|language).*(خودکار|اتومات|automatic|auto)/.test(t)){setLanguage('auto',true);return;}
+ if(/(دوربین).*(خاموش|ببند|قطع|غیرفعال)|(خاموش|ببند|قطع).*(دوربین)/.test(t)){cameraOff();return;}
+ if(/(دوربین).*(روشن|فعال|باز کن)|(روشن|فعال|باز کن).*(دوربین)/.test(t)){cameraOn();return;}
+ if(/(حرکت|حرکتی|ژست|دست).*(فعال|روشن|شروع|ادامه)|(فعال|روشن|شروع|ادامه).*(حرکت|حرکتی|ژست|دست)|gesture.*(enable|start|resume)/.test(t)){activateGestures();return;}
+ if(/(حرکت|حرکتی|ژست|دست).*(توقف|متوقف|خاموش|غیرفعال|مکث)|(توقف|متوقف|مکث).*(حرکت|حرکتی|ژست|دست)|gesture.*(pause|stop)/.test(t)){setGesturePaused(true);speak('فرمان‌های حرکتی متوقف شدند.');return;}
+ if(/^(hello|hi|hey jarvis|jarvis|good morning|good evening|how are you)$/.test(t)){speak(t==='how are you'?'I am online and ready. How can I help you?':'Hello. JARVIS is online and ready.','en');return;}
+ if(/(turn on|open|activate).*(camera)|(camera).*(on|activate)/.test(t)){cameraOn();return;}
+ if(/(turn off|close|deactivate).*(camera)|(camera).*(off|deactivate)/.test(t)){cameraOff();return;}
+ if(/(enable|activate|start|resume).*(gesture|hand control)/.test(t)){activateGestures();return;}
+ if(/(pause|stop|disable).*(gesture|hand control)/.test(t)){setGesturePaused(true);speak('Gesture controls paused.','en');return;}
+ if(/(system status|status report|system report)/.test(t)||t.includes('وضعیت')){speak(currentCommandLanguage==='en'?`Voice ${voiceWanted?'on':'off'}. Camera ${stream?'on':'off'}. Gestures ${gesturePaused?'paused':'active'}.`:`میکروفون ${voiceWanted?'فعال':'خاموش'}، دوربین ${stream?'فعال':'خاموش'} و حرکات ${gesturePaused?'متوقف':'فعال'} هستند.`);return;}
+ if(/scroll up|go up/.test(t)||/بالا/.test(t)){window.scrollBy({top:-innerHeight*.7,behavior:'smooth'});speak(currentCommandLanguage==='en'?'Scrolling up.':'به بالا می‌روم.');return;}
+ if(/scroll down|go down/.test(t)||/پایین/.test(t)){window.scrollBy({top:innerHeight*.7,behavior:'smooth'});speak(currentCommandLanguage==='en'?'Scrolling down.':'به پایین می‌روم.');return;}
+ if(/go left|move left/.test(t)){window.scrollBy({left:innerWidth*.6,behavior:'smooth'});speak('Moving left.','en');return;}
+ if(/go right|move right/.test(t)){window.scrollBy({left:-innerWidth*.6,behavior:'smooth'});speak('Moving right.','en');return;}
+ if(/(go home|back to top|home page)/.test(t)||/(خانه|ابتدا|اول صفحه|برو اول)/.test(t)){window.scrollTo({top:0,behavior:'smooth'});speak(currentCommandLanguage==='en'?'Back to the top.':'به ابتدای صفحه برگشتم.');return;}
+ if(/what can you do|help|available commands/.test(t)||/(چه فرمان|راهنما|چه کارهایی|بلدی چی)/.test(t)){speak(currentCommandLanguage==='en'?'I can switch languages, control the camera and gestures, report status, and scroll the page.':'می‌توانم زبان را عوض کنم، دوربین و حرکات را کنترل کنم، وضعیت را گزارش بدهم و صفحه را بالا و پایین ببرم.');return;}
+ if(/سلام|درود|وقت بخیر/.test(t)){speak('سلام. جارویس آماده اجرای فرمان‌های شماست.');return;}
+ if(/خوبی|حالت چطوره|چه خبر/.test(t)){speak('ممنون. سامانه‌های جارویس آماده‌اند.');return;}
+ if(/ساکت|قطع صدا|بی صدا/.test(t)){speechEnabled=false;speechSynthesis.cancel();isSpeaking=false;$('speechStatus').textContent='بی‌صدا';log('پاسخ صوتی خاموش شد.');return;}
+ if(/(enable|turn on).*(sound|voice)/.test(t)||/(صدا|حرف زدن).*(روشن|فعال)/.test(t)){speechEnabled=true;speak('Voice response enabled.','en');return;}
+ speak(currentCommandLanguage==='en'?'That command is not configured yet. Say help for supported commands.':'این فرمان هنوز تعریف نشده؛ بگو چه فرمان‌هایی بلدی تا راهنمایی کنم.');}
+function startRecognition(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setVoiceUI(false);log('تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود؛ Chrome را امتحان کن.');return;}if(!voiceWanted||recognition||isSpeaking)return;const r=new SR();recognition=r;r.lang=preferredLanguage==='en'?'en-US':'fa-IR';r.continuous=true;r.interimResults=false;r.maxAlternatives=3;r.onstart=()=>{restarting=false;setVoiceUI(true);log('میکروفون آماده شنیدن است.');};r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)doCommand(e.results[i][0].transcript);};r.onerror=e=>{log('خطای تشخیص گفتار: '+e.error);if(e.error==='not-allowed'||e.error==='service-not-allowed'){voiceWanted=false;setVoiceUI(false);}};r.onend=()=>{if(recognition===r)recognition=null;if(voiceWanted&&!isSpeaking)restartListening();else if(!voiceWanted)setVoiceUI(false);};try{r.start();}catch(e){recognition=null;log('شروع میکروفون ناموفق: '+e.message);restartListening();}}
+$('voiceToggle').onclick=()=>{if(voiceWanted){voiceWanted=false;try{if(recognition)recognition.stop();}catch(e){}recognition=null;setVoiceUI(false);log('دستیار صوتی خاموش شد.');return;}if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){log('مرورگر فعلی تشخیص گفتار ندارد؛ Chrome را امتحان کن.');return;}speechEnabled=true;voiceWanted=true;startRecognition();};
+$('cameraOn').onclick=()=>cameraOn();$('cameraOff').onclick=()=>cameraOff();$('gestureResume').onclick=()=>activateGestures();$('gesturePause').onclick=()=>setGesturePaused(true);
+$('testVoice').onclick=()=>{speechEnabled=true;speak('سلام. آزمایش صدای جارویس.','fa');};$('testPersian').onclick=()=>{speechEnabled=true;speak('سلام. جارویس آماده است. صدای فارسی در حال آزمایش است.','fa');};$('testEnglish').onclick=()=>{speechEnabled=true;speak('Good evening. JARVIS is online and ready. How may I assist you?','en');};
+$('applyLanguage').onclick=()=>setLanguage($('languageMode').value);$('languageMode').onchange=()=>setLanguage($('languageMode').value);$('refreshVoices').onclick=()=>{refreshVoices();log('فهرست صداها به‌روز شد.');};$('voiceMode').onchange=()=>{selectedVoiceURI=$('voiceMode').value;log('صدای خروجی تغییر کرد.');};
+if('speechSynthesis'in window){refreshVoices();speechSynthesis.onvoiceschanged=refreshVoices;setTimeout(refreshVoices,800);}
+window.addEventListener('pagehide',()=>{voiceWanted=false;try{if(recognition)recognition.stop();}catch(e){}try{if(mpCamera)mpCamera.stop();}catch(e){}if(stream)stream.getTracks().forEach(t=>t.stop());});
+</script></body></html>
